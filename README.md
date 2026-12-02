@@ -90,7 +90,7 @@ The `local_dist_dir` is use to allow the rendering service to know where your st
 ```yml
 local_dist_dir: "priv/static"
 snappy_workers: 4
-test_command: "mix do assets.build, mix test"
+test_command: "mix do assets.build + test"
 browsers: ["chrome", "webkit", "firefox"]
 ```
 
