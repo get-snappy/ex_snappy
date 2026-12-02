@@ -7,10 +7,16 @@ GetSnappy is a visual regression testing tool, ExSnappy is used to generate HTML
 ```elixir
 def deps do
   [
-    {:ex_snappy, "~> 0.1.0"}
+    {:ex_snappy, "~> 0.6"}
   ]
 end
 ```
+
+## Upgrading to 0.6
+
+**Expect a one-off round of visual diffs.** Earlier versions dropped `<!DOCTYPE html>` when stripping script tags, so full pages (from `live(...)` or a `wrapper_fn`) were captured in quirks mode. They are now captured in standards mode, which can change box sizing, line heights, and spacing around images and tables. Review the first build after upgrading and approve the changes as your new baselines.
+
+**Optionally replace `wrapper_fn` with `layout`.** `wrapper_fn` still works, but you can delete it and point ExSnappy at your existing root layout instead (see [Configuration](#configuration)). If both are set, `layout` wins.
 
 ## Configuration
 
