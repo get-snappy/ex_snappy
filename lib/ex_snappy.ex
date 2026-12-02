@@ -24,7 +24,7 @@ defmodule ExSnappy do
   These are passed via `:playwright_options`.
 
   `:full_page` - when `true`, takes a screenshot of the full scrollable page, instead of the
-  currently visible viewport. Defaults to `false`. You can globally set this in config using
+  currently visible viewport. Defaults to `true`. You can globally set this in config using
   `:full_page`.
 
   `:locator` - CSS selector or Playwright locator string to target a specific element for the

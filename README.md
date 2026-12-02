@@ -12,6 +12,10 @@ def deps do
 end
 ```
 
+## Upgrading to 0.6.2
+
+**`playwright_options` no longer turns off full-page screenshots.** Previously, passing any `playwright_options` replaced the defaults, so `full_page` was dropped and the snapshot was cropped to the viewport. Your options are now merged over the default (`true`, or your `:full_page` config). Snapshots that passed `playwright_options` without `full_page` will be captured full page from now on. Expect diffs on those in the first build after upgrading. To keep the viewport-only capture, add `full_page: false` to their `playwright_options`.
+
 ## Upgrading to 0.6.1
 
 **Pages from `live(...)` now get a doctype.** 0.6.0 kept an existing doctype but didn't add one where there was none. Pages from `live(...)` start at `<html>`, so they were still captured in quirks mode. ExSnappy now adds `<!DOCTYPE html>` to any page that starts at `<html>`. Expect diffs on those snapshots in the first build after upgrading, and approve them as your new baselines.
@@ -86,7 +90,7 @@ The `local_dist_dir` is use to allow the rendering service to know where your st
 ```yml
 local_dist_dir: "priv/static"
 snappy_workers: 4
-test_command: "mix do assets.build, mix test"
+test_command: "mix do assets.build + test"
 browsers: ["chrome", "webkit", "firefox"]
 ```
 
@@ -130,7 +134,7 @@ Then pass `snap` the `html` from a `live()` call, the view itself (`snap(view)` 
 
 Pass these via `playwright_options` to `snap/2`.
 
-- `full_page` - when `true`, takes a screenshot of the full scrollable page instead of the visible viewport. Defaults to `false`.
+- `full_page` - when `true`, takes a screenshot of the full scrollable page instead of the visible viewport. Defaults to `true`, or the `:full_page` config value.
 - `locator` - CSS selector or Playwright locator string to target a specific element for the screenshot.
 - `dark_mode` - enable dark mode rendering for the snapshot. Defaults to `false`.
 - `animations` - when set to `false`, stops CSS animations, CSS transitions, and Web Animations. Finite animations are fast-forwarded to completion, infinite animations are canceled to initial state. Defaults to `false`.
