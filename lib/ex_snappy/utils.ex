@@ -3,6 +3,8 @@ defmodule ExSnappy.Utils do
 
   @default_layout_assigns %{page_title: nil, flash: %{}}
 
+  @doctype ~r/\A\s*(<!DOCTYPE[^>]*>)/i
+
   def strip_script_tags(html) do
     # Remove script tags from the HTML
     cleansed =
@@ -13,7 +15,16 @@ defmodule ExSnappy.Utils do
       end)
 
     # Convert the modified HTML back to a string
-    Floki.raw_html(cleansed)
+    restore_doctype(html, Floki.raw_html(cleansed))
+  end
+
+  # Floki's default parser discards the doctype, and a document without one is
+  # rendered in quirks mode, which changes layout in the screenshot.
+  defp restore_doctype(original, cleansed) do
+    case Regex.run(@doctype, original, capture: :all_but_first) do
+      [doctype] -> doctype <> "\n" <> cleansed
+      nil -> cleansed
+    end
   end
 
   @doc """
