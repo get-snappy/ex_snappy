@@ -2,7 +2,10 @@ defmodule ExSnappy.API do
   @moduledoc false
   def process_snapshot(name, html, options) do
     # send HTML and options to go-snappy
-    wrapped = ExSnappy.Utils.maybe_wrap_html(html)
+    wrapped =
+      html
+      |> ExSnappy.Utils.to_html()
+      |> ExSnappy.Utils.maybe_wrap_html(options)
 
     html =
       case Keyword.get(options, :strip_script_tags, true) do
@@ -27,7 +30,13 @@ defmodule ExSnappy.API do
       |> Enum.into(%{})
 
     options =
-      Keyword.drop(options, [:name, :strip_script_tags, :playwright_options])
+      Keyword.drop(options, [
+        :name,
+        :strip_script_tags,
+        :playwright_options,
+        :layout,
+        :layout_assigns
+      ])
       |> Enum.into(%{})
 
     body = %{

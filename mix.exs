@@ -50,7 +50,8 @@ defmodule ExSnappy.MixProject do
       {:floki, "> 0.0.0"},
       {:jason, "~> 1.4"},
       {:req, "~> 0.5"},
-      {:plug, "> 0.0.0", optional: true}
+      {:plug, "> 0.0.0", optional: true},
+      {:phoenix_live_view, ">= 0.20.0", optional: true}
     ]
   end
 end

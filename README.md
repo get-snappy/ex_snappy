@@ -14,38 +14,27 @@ end
 
 ## Configuration
 
-There's currently a little bit of ceremony to get the service running, due to a couple of quirks in how testing works for components and LiveView in the testing environment.
+`live(...)` returns a full page, including the `<head>` that loads your CSS. `render(view)` and `render_component(...)` only return a fragment, so ExSnappy wraps fragments in your app's root layout. Point it at the layout you already have:
 
-When a live view is rendered with the `live(...)` function, you get back the full HTML, which includes the necessary `<head>` content which loads your CSS.
+```elixir
+# config/test.exs
+config :ex_snappy,
+  layout: {MyAppWeb.Layouts, :root}
+```
 
-Unfortunately if you use any of the `render_x(...)` calls, you only get back a subset of the HTML, similarly if you use `render_component` you get the HTML from the individual component, but none of the HTML responsible for loading styles.
+That's it. In Phoenix 1.7 and 1.8 the app layout is already rendered inside the LiveView, so the root layout is all that's missing. `<script>` tags are stripped before the page is sent, so JavaScript (the socket, topbar, the theme toggle) never runs and can't cause flaky screenshots.
 
-Currently the way to deal with this is to provide `wrapper_fn` function in `test.exs`.  In future we aim to provide a more ergonomic way using your application's templates directly.
-
-This is essentially the contents of your `root.html.heex`, plus the content of `app.html.heex`.  
-
-**NOTE** Don't add references to load JavaScript.  The reason for this is you don't really want to connect the websocket and have a second page render or deal with things like the 'topbar', which will cause you to have inconsistent images due to timing issues.
+If your root layout reads assigns other than `page_title` and `flash`, supply them:
 
 ```elixir
 config :ex_snappy,
-  wrapper_fn: fn inner_content ->
-      """
-      <!DOCTYPE html>
-      <html lang="en" class="[scrollbar-gutter:stable]">
-      <head>
-      <meta charset="utf-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1" />
-      <link phx-track-static rel="stylesheet" href="/assets/app.css" />
-      </head>
-      <body class="bg-white antialiased dark:bg-gray-900 dark:text-gray-100">
-      <main>
-      #{inner_content}
-      </main>
-      </body>
-      </html>
-      """
-  end
+  layout: {MyAppWeb.Layouts, :root},
+  layout_assigns: %{current_scope: nil}
 ```
+
+Both can be overridden per snapshot: `snap(html, layout: false)` or `snap(html, layout_assigns: %{current_scope: scope})`.
+
+The older `wrapper_fn` config still works, but `layout` takes precedence when both are set.
 
 If you're running tests locally, you likely don't want to be running the visual regression tests, so we only execute if you explicitly enable things.  Suggested way of dealing with this below
 
@@ -95,12 +84,12 @@ You'll also need to set some environment variables, an example of this is below,
 COMMIT=$(git rev-parse HEAD)
 BRANCH=$(git rev-parse --abbrev-ref HEAD)
 
-export GET_SNAPPY_API_KEY="your-project-api-ket"
+export GET_SNAPPY_API_KEY="your-project-api-key"
 export GET_SNAPPY_COMMIT=$COMMIT
 export GET_SNAPPY_BRANCH=$BRANCH
 ```
 
-Finally, execute the tests you'd run something like this (further information on `EX_SNAPPY_ENABLED` below):
+Finally, execute the tests you'd run something like this (see `EX_SNAPPY_ENABLED` above):
 
 `EX_SNAPPY_ENABLED=true  ./get-snappy snapshot-run`
 
@@ -123,7 +112,7 @@ defmodule MyApp.LiveIndexTest do
 end
 ```
 
-Then to use in tests, you need send HTML.  This can be achieved by calling `render` only your `live` process, passing the `html` generated from a `live()` call, or the `html` generated from the `render_component` function.
+Then pass `snap` the `html` from a `live()` call, the view itself (`snap(view)` renders it for you), the result of `render(view)`, or the output of `render_component`.
 
 ### Playwright options
 
