@@ -29,6 +29,21 @@ defmodule ExSnappy.UtilsTest do
     refute ExSnappy.Utils.strip_script_tags("<html></html>") =~ ~r/doctype/i
   end
 
+  test "Adds a doctype to a full document that has none" do
+    # Phoenix.LiveViewTest.live/2 returns the page starting at <html>.
+    assert ExSnappy.Utils.ensure_doctype(~s(<html lang="en"><head></head><body></body></html>)) ==
+             ~s(<!DOCTYPE html>\n<html lang="en"><head></head><body></body></html>)
+  end
+
+  test "Keeps an existing doctype as is" do
+    doc = "<!doctype html>\n<html><head></head><body></body></html>"
+    assert ExSnappy.Utils.ensure_doctype(doc) == doc
+  end
+
+  test "Leaves fragments without a doctype" do
+    assert ExSnappy.Utils.ensure_doctype("<div>hi</div>") == "<div>hi</div>"
+  end
+
   test "Wraps with html if missing <head>" do
     Application.put_env(:ex_snappy, :wrapper_fn, fn inner_content ->
       """
