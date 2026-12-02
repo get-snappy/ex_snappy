@@ -4,7 +4,6 @@ defmodule ExSnappy.Utils do
   @default_layout_assigns %{page_title: nil, flash: %{}}
 
   @doctype ~r/\A\s*(<!DOCTYPE[^>]*>)/i
-  @leading_html ~r/\A\s*<html[\s>]/i
 
   def strip_script_tags(html) do
     # Remove script tags from the HTML
@@ -25,21 +24,6 @@ defmodule ExSnappy.Utils do
     case Regex.run(@doctype, original, capture: :all_but_first) do
       [doctype] -> doctype <> "\n" <> cleansed
       nil -> cleansed
-    end
-  end
-
-  @doc """
-  Prepends `<!DOCTYPE html>` to a full document that lacks one.
-
-  `Phoenix.LiveViewTest.live/2` returns pages starting at `<html>`, and a
-  document without a doctype is rendered in quirks mode. Fragments and
-  documents that already declare a doctype are returned unchanged.
-  """
-  def ensure_doctype(html) do
-    if Regex.match?(@leading_html, html) and not Regex.match?(@doctype, html) do
-      "<!DOCTYPE html>\n" <> html
-    else
-      html
     end
   end
 
@@ -75,46 +59,19 @@ defmodule ExSnappy.Utils do
     3. `:wrapper_fn` application config (legacy)
   """
   def maybe_wrap_html(html, options \\ []) do
-    case classify(html) do
-      :full_page ->
-        html
-
-      {:fragment, content} ->
-        case wrapper(options) do
-          nil -> html
-          {:layout, layout} -> render_layout(layout, content, options)
-          {:fun, fun} -> fun.(content)
-        end
+    if has_head?(html) do
+      html
+    else
+      case wrapper(options) do
+        nil -> html
+        {:layout, layout} -> render_layout(layout, html, options)
+        {:fun, fun} -> fun.(html)
+      end
     end
   end
 
-  # An empty <head> can't load styles, so a document with one (such as the shell
-  # LiveViewTest renders isolated components into) is wrapped by its body content.
-  defp classify(html) do
-    document = Floki.parse_document!(html)
-
-    case Floki.find(document, "head") do
-      [] ->
-        {:fragment, html}
-
-      [{"head", _attrs, children} | _] ->
-        if Enum.any?(children, &content_node?/1) do
-          :full_page
-        else
-          {:fragment, body_html(document)}
-        end
-    end
-  end
-
-  defp content_node?({:comment, _}), do: false
-  defp content_node?(text) when is_binary(text), do: String.trim(text) != ""
-  defp content_node?(_element), do: true
-
-  defp body_html(document) do
-    case Floki.find(document, "body") do
-      [{"body", _attrs, children} | _] -> Floki.raw_html(children)
-      [] -> ""
-    end
+  defp has_head?(html) do
+    Floki.parse_document!(html) |> Floki.find("head") != []
   end
 
   defp wrapper(options) do

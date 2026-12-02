@@ -12,7 +12,6 @@ defmodule ExSnappy.API do
         true -> ExSnappy.Utils.strip_script_tags(wrapped)
         _ -> wrapped
       end
-      |> ExSnappy.Utils.ensure_doctype()
 
     post(name, html, options)
   end

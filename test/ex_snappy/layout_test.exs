@@ -66,18 +66,6 @@ defmodule ExSnappy.LayoutTest do
     assert Utils.maybe_wrap_html(doc) == doc
   end
 
-  test "a document with an empty <head> is wrapped like a fragment" do
-    # Phoenix.LiveViewTest's isolated components render inside this bare shell.
-    Application.put_env(:ex_snappy, :layout, {Layouts, :root})
-    shell = ~s(<html><head></head><body><div class="card">Hi</div></body></html>)
-
-    html = Utils.maybe_wrap_html(shell)
-
-    assert html =~ ~s(href="/assets/css/app.css")
-    assert html =~ ~s(<div class="card">Hi</div>)
-    assert length(Regex.scan(~r/<html/, html)) == 1
-  end
-
   test "per-snapshot layout overrides and disables" do
     Application.put_env(:ex_snappy, :layout, {Layouts, :root})
 
@@ -128,22 +116,5 @@ defmodule ExSnappy.LayoutTest do
 
     import ExSnappy
     assert snap("<button>Go</button>") == :ok
-  end
-
-  test "snap/2 sends live/2 pages with a doctype, with or without script stripping" do
-    require ExSnappy
-
-    live_html =
-      ~s(<html lang="en"><head><link rel="stylesheet" href="/app.css"/></head><body><p>x</p></body></html>)
-
-    for strip <- [true, false] do
-      Req.Test.stub(ExSnappy, fn conn ->
-        {:ok, body, conn} = Plug.Conn.read_body(conn)
-        assert Jason.decode!(body)["html"] =~ ~r/\A<!DOCTYPE html>\n<html lang="en">/
-        Req.Test.text(conn, "OK")
-      end)
-
-      assert ExSnappy.snap(live_html, strip_script_tags: strip) == :ok
-    end
   end
 end
