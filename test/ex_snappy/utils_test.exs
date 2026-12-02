@@ -17,6 +17,18 @@ defmodule ExSnappy.UtilsTest do
            """) == "<html></html>"
   end
 
+  test "Preserves the doctype when stripping script tags" do
+    # Without the doctype the browser renders in quirks mode.
+    assert ExSnappy.Utils.strip_script_tags("""
+           <!DOCTYPE html>
+           <html><head><script src="/app.js"></script></head><body></body></html>
+           """) == "<!DOCTYPE html>\n<html><head></head><body></body></html>"
+  end
+
+  test "Does not invent a doctype when none was given" do
+    refute ExSnappy.Utils.strip_script_tags("<html></html>") =~ ~r/doctype/i
+  end
+
   test "Wraps with html if missing <head>" do
     Application.put_env(:ex_snappy, :wrapper_fn, fn inner_content ->
       """
