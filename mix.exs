@@ -49,7 +49,7 @@ defmodule ExSnappy.MixProject do
       {:ex_doc, "> 0.0.0", only: :dev, runtime: false},
       {:floki, "> 0.0.0"},
       {:jason, "~> 1.4"},
-      {:req, "~> 0.5"},
+      {:req, "~> 0.5 or ~> 0.6 or ~> 0.7"},
       {:plug, "> 0.0.0", optional: true},
       {:phoenix_live_view, ">= 0.20.0", optional: true}
     ]
