@@ -27,8 +27,7 @@ defmodule ExSnappy.API do
     req_options = Application.get_env(:ex_snappy, :req_options, [])
 
     playwright_options =
-      Keyword.get(options, :playwright_options, %{full_page: full_page})
-      |> Enum.into(%{})
+      Map.merge(%{full_page: full_page}, Map.new(Keyword.get(options, :playwright_options, %{})))
 
     options =
       Keyword.drop(options, [

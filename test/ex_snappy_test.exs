@@ -74,6 +74,35 @@ defmodule ExSnappyTest do
            ) == :ok
   end
 
+  test "Playwright options keep the full_page default unless overridden" do
+    Req.Test.stub(ExSnappy, fn conn ->
+      {:ok, body, _conn} = Plug.Conn.read_body(conn)
+      decoded = Jason.decode!(body)
+
+      assert decoded["playwright_options"] == %{"full_page" => true, "dark_mode" => true}
+
+      Req.Test.text(conn, "OK")
+    end)
+
+    assert ExSnappy.snap("<html></html>", playwright_options: %{dark_mode: true}) == :ok
+  end
+
+  test "Playwright options use the configured full_page default" do
+    Application.put_env(:ex_snappy, :full_page, false)
+    on_exit(fn -> Application.delete_env(:ex_snappy, :full_page) end)
+
+    Req.Test.stub(ExSnappy, fn conn ->
+      {:ok, body, _conn} = Plug.Conn.read_body(conn)
+      decoded = Jason.decode!(body)
+
+      assert decoded["playwright_options"] == %{"full_page" => false, "locator" => "#main"}
+
+      Req.Test.text(conn, "OK")
+    end)
+
+    assert ExSnappy.snap("<html></html>", playwright_options: %{locator: "#main"}) == :ok
+  end
+
   test "Go Snappy not running" do
     Req.Test.stub(ExSnappy, fn conn ->
       Req.Test.transport_error(conn, :econnrefused)
