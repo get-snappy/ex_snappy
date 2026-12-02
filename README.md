@@ -14,9 +14,11 @@ end
 
 ## Upgrading to 0.6
 
-**Expect a one-off round of visual diffs.** Earlier versions dropped `<!DOCTYPE html>` when stripping script tags, so full pages (from `live(...)` or a `wrapper_fn`) were captured in quirks mode. They are now captured in standards mode, which can change box sizing, line heights, and spacing around images and tables. Review the first build after upgrading and approve the changes as your new baselines.
+**Expect a one-off round of visual diffs.** Earlier versions sent full pages without a doctype: pages from `live(...)` never had one, and script stripping dropped the one from a `wrapper_fn` or dead render. Those pages were captured in quirks mode. ExSnappy now keeps an existing doctype and adds `<!DOCTYPE html>` to any page that starts at `<html>`, so everything is captured in standards mode. This can change box sizing, line heights, and spacing around images and tables. Review the first build after upgrading and approve the changes as your new baselines.
 
 **Optionally replace `wrapper_fn` with `layout`.** `wrapper_fn` still works, but you can delete it and point ExSnappy at your existing root layout instead (see [Configuration](#configuration)). If both are set, `layout` wins.
+
+**Isolated components now get your styles.** A page with an empty `<head>`, like the shell LiveViewTest renders isolated components into, is now treated as a fragment: its `<body>` content is wrapped in your layout (or `wrapper_fn`). Previously it was sent as is, with no CSS. If you worked around this with `snap(render(view))`, you can go back to snapping the page directly.
 
 ## Configuration
 
