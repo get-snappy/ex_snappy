@@ -1,5 +1,10 @@
 defmodule ExSnappy.API do
   @moduledoc false
+  require Logger
+
+  # go-snappy stores each snapshot under the md5 of its name, so retrying a POST
+  # overwrites rather than duplicates. Req's default (:safe_transient) skips POST.
+  @default_req_options [retry: :transient, max_retries: 3]
   def process_snapshot(name, html, options) do
     # send HTML and options to go-snappy
     wrapped =
@@ -48,19 +53,34 @@ defmodule ExSnappy.API do
 
     options =
       [json: body]
+      |> Keyword.merge(@default_req_options)
       |> Keyword.merge(req_options)
 
-    request = Req.post(url, options)
+    result =
+      case Req.post(url, options) do
+        {:ok, %Req.Response{status: 200, body: "OK"}} ->
+          :ok
 
-    case request do
-      {:ok, %Req.Response{status: 200, body: "OK"}} ->
-        :ok
+        {:ok, %Req.Response{status: status}} ->
+          {:error, "Error: #{status}"}
 
-      {:ok, %Req.Response{status: status}} ->
-        {:error, "Error: #{status}"}
+        {:error, reason} ->
+          {:error, reason}
+      end
 
-      {:error, reason} ->
-        {:error, reason}
+    handle_result(result, name)
+  end
+
+  defp handle_result(:ok, _name), do: :ok
+
+  defp handle_result({:error, reason} = error, name) do
+    case Application.get_env(:ex_snappy, :on_error, :log) do
+      :raise ->
+        raise ExSnappy.SnapshotError, name: name, reason: reason
+
+      _ ->
+        Logger.error(Exception.message(%ExSnappy.SnapshotError{name: name, reason: reason}))
+        error
     end
   end
 end
