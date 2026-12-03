@@ -12,6 +12,10 @@ def deps do
 end
 ```
 
+## Upgrading to 0.6.3
+
+**Snapshots that fail to upload are now retried, then reported.** Previously a failed upload to go-snappy was dropped without a word, and the build stayed green with the snapshot missing. ExSnappy now retries up to 3 times and then logs an error naming the snapshot. Set `on_error: :raise` to fail the test instead (see [Configuration](#configuration)).
+
 ## Upgrading to 0.6.2
 
 **`playwright_options` no longer turns off full-page screenshots.** Previously, passing any `playwright_options` replaced the defaults, so `full_page` was dropped and the snapshot was cropped to the viewport. Your options are now merged over the default (`true`, or your `:full_page` config). Snapshots that passed `playwright_options` without `full_page` will be captured full page from now on. Expect diffs on those in the first build after upgrading. To keep the viewport-only capture, add `full_page: false` to their `playwright_options`.
@@ -65,6 +69,15 @@ If you don't wish your screenshots to be full_page you can turn this off globall
 config :ex_snappy,
   full_page: false
 ```
+
+If a snapshot can't be delivered to go-snappy, ExSnappy retries the request up to 3 times with backoff, then logs an error naming the snapshot and the reason. `snap` returns `{:error, reason}`, which tests usually ignore, so the build stays green. To fail the test instead, raise:
+
+```elixir
+config :ex_snappy,
+  on_error: :raise
+```
+
+Retry behaviour can be tuned through `req_options`, for example `req_options: [max_retries: 5]`.
 
 If you're running tests that run in multiple environments you may want to add a prefix to differentiate tests.
 
