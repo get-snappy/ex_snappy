@@ -1,18 +1,21 @@
 defmodule ExSnappy.MixProject do
   use Mix.Project
   @source_url "https://github.com/get-snappy/ex_snappy"
+  @homepage_url "https://get-snappy.com"
+  @docs_url "https://docs.get-snappy.com"
 
   def project do
     [
       app: :ex_snappy,
       description:
-        "Phoenix and LiveView visual regression testing tool for the GetSnappy platform ",
+        "Visual regression testing for Phoenix and LiveView. Snap HTML in ExUnit tests; Get Snappy renders it in Chrome, Firefox and WebKit and reports changes as a GitHub pull request check.",
       version: "0.6.3",
       elixir: "~> 1.15",
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       name: "ExSnappy",
       source_url: @source_url,
+      homepage_url: @homepage_url,
       docs: &docs/0,
       package: package()
     ]
@@ -28,7 +31,7 @@ defmodule ExSnappy.MixProject do
 
   defp docs do
     [
-      extras: ["README.md"]
+      extras: ["README.md", "CHANGELOG.md"]
     ]
   end
 
@@ -37,7 +40,10 @@ defmodule ExSnappy.MixProject do
       licenses: ["MIT"],
       maintainers: ["Martin Feckie"],
       links: %{
-        "GitHub" => @source_url
+        "Website" => @homepage_url,
+        "Docs" => @docs_url,
+        "GitHub" => @source_url,
+        "Changelog" => "#{@source_url}/blob/main/CHANGELOG.md"
       }
     ]
   end

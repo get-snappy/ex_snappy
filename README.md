@@ -1,36 +1,57 @@
 # ExSnappy
 
-GetSnappy is a visual regression testing tool, ExSnappy is used to generate HTML for rendering by GetSnappy.
+[![Hex.pm](https://img.shields.io/hexpm/v/ex_snappy.svg)](https://hex.pm/packages/ex_snappy)
+[![Docs](https://img.shields.io/badge/hexdocs-ex__snappy-blue.svg)](https://hexdocs.pm/ex_snappy)
 
-## Installation
+Visual regression testing for Phoenix and LiveView. ExSnappy adds a `snap/2` macro to your ExUnit tests. [Get Snappy](https://get-snappy.com) renders each snapshot in Chrome, Firefox and WebKit, compares it with the approved baseline and reports the result as a GitHub pull request check.
+
+Get Snappy has a flat monthly price with no per-screenshot charge: US$100/month for 500,000 screenshots, with a 30-day free trial and no credit card. It is free for genuine open source products developed in the open (50,000 screenshots a month).
+
+## Quick start
+
+Add the dependency:
 
 ```elixir
 def deps do
   [
-    {:ex_snappy, "~> 0.6"}
+    {:ex_snappy, "~> 0.6", only: :test}
   ]
 end
 ```
 
-## Upgrading to 0.6.3
+Enable it in tests only when you ask for it, so a plain `mix test` skips snapshots:
 
-**Snapshots that fail to upload are now retried, then reported.** Previously a failed upload to go-snappy was dropped without a word, and the build stayed green with the snapshot missing. ExSnappy now retries up to 3 times and then logs an error naming the snapshot. Set `on_error: :raise` to fail the test instead (see [Configuration](#configuration)).
+```elixir
+# config/test.exs
+config :ex_snappy,
+  enabled: System.get_env("EX_SNAPPY_ENABLED") == "true"
+```
 
-## Upgrading to 0.6.2
+Take a snapshot in any test:
 
-**`playwright_options` no longer turns off full-page screenshots.** Previously, passing any `playwright_options` replaced the defaults, so `full_page` was dropped and the snapshot was cropped to the viewport. Your options are now merged over the default (`true`, or your `:full_page` config). Snapshots that passed `playwright_options` without `full_page` will be captured full page from now on. Expect diffs on those in the first build after upgrading. To keep the viewport-only capture, add `full_page: false` to their `playwright_options`.
+```elixir
+defmodule MyAppWeb.ProjectLiveTest do
+  use MyAppWeb.ConnCase, async: true
+  import Phoenix.LiveViewTest
+  import ExSnappy
 
-## Upgrading to 0.6.1
+  test "lists projects", %{conn: conn} do
+    {:ok, _view, html} = live(conn, ~p"/projects")
 
-**Pages from `live(...)` now get a doctype.** 0.6.0 kept an existing doctype but didn't add one where there was none. Pages from `live(...)` start at `<html>`, so they were still captured in quirks mode. ExSnappy now adds `<!DOCTYPE html>` to any page that starts at `<html>`. Expect diffs on those snapshots in the first build after upgrading, and approve them as your new baselines.
+    snap(html)
+  end
+end
+```
 
-**Isolated components now get your styles.** A page with an empty `<head>`, like the shell LiveViewTest renders isolated components into, is now treated as a fragment: its `<body>` content is wrapped in your layout (or `wrapper_fn`). Previously it was sent as is, with no CSS. If you worked around this with `snap(render(view))`, you can go back to snapping the page directly.
+In CI, the [`get-snappy` CLI](https://www.npmjs.com/package/@get-snappy/cli) runs your tests, renders the snapshots and uploads them (see [Setup](#setup)).
 
-## Upgrading to 0.6
+## Links
 
-**Expect a one-off round of visual diffs.** Earlier versions dropped `<!DOCTYPE html>` when stripping script tags, so pages with a doctype (from a `wrapper_fn` or a dead render) were captured in quirks mode. They are now captured in standards mode, which can change box sizing, line heights, and spacing around images and tables. Review the first build after upgrading and approve the changes as your new baselines. Pages from `live(...)`, which have no doctype to keep, are covered by 0.6.1.
-
-**Optionally replace `wrapper_fn` with `layout`.** `wrapper_fn` still works, but you can delete it and point ExSnappy at your existing root layout instead (see [Configuration](#configuration)). If both are set, `layout` wins.
+- Website: <https://get-snappy.com>
+- Getting started: <https://docs.get-snappy.com/guide/getting-started/elixir-phoenix>
+- Documentation: <https://docs.get-snappy.com>
+- API docs: <https://hexdocs.pm/ex_snappy>
+- Changes and upgrade notes: [CHANGELOG.md](CHANGELOG.md)
 
 ## Configuration
 
@@ -70,7 +91,7 @@ config :ex_snappy,
   full_page: false
 ```
 
-If a snapshot can't be delivered to go-snappy, ExSnappy retries the request up to 3 times with backoff, then logs an error naming the snapshot and the reason. `snap` returns `{:error, reason}`, which tests usually ignore, so the build stays green. To fail the test instead, raise:
+If a snapshot can't be delivered to the `get-snappy` CLI, ExSnappy retries the request up to 3 times with backoff, then logs an error naming the snapshot and the reason. `snap` returns `{:error, reason}`, which tests usually ignore, so the build stays green. To fail the test instead, raise:
 
 ```elixir
 config :ex_snappy,
@@ -88,9 +109,14 @@ If you're running tests that run in multiple environments you may want to add a 
 
 # Setup
 
-To execute the visual regression tests, you'll need to install the binary from https://get-snappy.com/app/downloads 
+To execute the visual regression tests, install the `get-snappy` CLI from npm (it needs Node.js 22.12 or later) and download its browsers:
 
-And add some configuration data by creating a `.get-snappy.yml` file
+```shell
+npm install -g @get-snappy/cli
+get-snappy install-browsers
+```
+
+Then add some configuration data by creating a `.get-snappy.yml` file
 
 The `local_dist_dir` is use to allow the rendering service to know where your static assets are.  For most Phoenix projects, this would be `priv/static`
 
@@ -120,7 +146,7 @@ export GET_SNAPPY_BRANCH=$BRANCH
 
 Finally, execute the tests you'd run something like this (see `EX_SNAPPY_ENABLED` above):
 
-`EX_SNAPPY_ENABLED=true  ./get-snappy snapshot-run`
+`EX_SNAPPY_ENABLED=true  get-snappy snapshot-run`
 
 ## Usage
 

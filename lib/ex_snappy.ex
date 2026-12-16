@@ -1,6 +1,6 @@
 defmodule ExSnappy do
   @moduledoc """
-  ExSnappy is a library for taking snapshots of HTML using the Go Snappy service.
+  ExSnappy takes snapshots of HTML in ExUnit tests for visual regression testing with Get Snappy (https://get-snappy.com).
   """
 
   @doc """
