@@ -1,5 +1,9 @@
 # Changelog
 
+## Upgrading to 0.6.4
+
+Documentation only. Nothing changes in how snapshots are taken.
+
 ## Upgrading to 0.6.3
 
 **Snapshots that fail to upload are now retried, then reported.** Previously a failed upload to go-snappy was dropped without a word, and the build stayed green with the snapshot missing. ExSnappy now retries up to 3 times and then logs an error naming the snapshot. Set `on_error: :raise` to fail the test instead (see [Configuration](README.md#configuration)).

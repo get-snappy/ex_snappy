@@ -9,7 +9,7 @@ defmodule ExSnappy.MixProject do
       app: :ex_snappy,
       description:
         "Visual regression testing for Phoenix and LiveView. Snap HTML in ExUnit tests; Get Snappy renders it in Chrome, Firefox and WebKit and reports changes as a GitHub pull request check.",
-      version: "0.6.3",
+      version: "0.6.4",
       elixir: "~> 1.15",
       start_permanent: Mix.env() == :prod,
       deps: deps(),
