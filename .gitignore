@@ -21,3 +21,4 @@ ex_snappy-*.tar
 
 # Temporary files, for example, from tests.
 /tmp/
+.kata.local.toml
